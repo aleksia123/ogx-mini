@@ -13,6 +13,7 @@
 
 #include "Gamepad/Range.h"
 #include "Gamepad/fix16ext.h"
+#include "Gamepad/StickPipeline.h"
 #include "UserSettings/UserProfile.h"
 #include "UserSettings/JoystickSettings.h"
 #include "UserSettings/TriggerSettings.h"
@@ -268,9 +269,10 @@ public:
             joy_y = y;
         }
 
-        return  joy_settings_r_en_ 
+        auto out_r = joy_settings_r_en_ 
                     ? apply_joystick_settings(joy_x, joy_y, joy_settings_r_, invert_y) 
                     : std::make_pair(joy_x, invert_y ? Range::invert(joy_y) : joy_y);
+        return pipe_r_.process(out_r.first, out_r.second);
     }
 
     template <uint8_t bits = 0, typename T>
@@ -294,9 +296,10 @@ public:
             joy_y = y;
         }
 
-        return  joy_settings_l_en_ 
+        auto out_l = joy_settings_l_en_ 
                     ? apply_joystick_settings(joy_x, joy_y, joy_settings_l_, invert_y) 
                     : std::make_pair(joy_x, invert_y ? Range::invert(joy_y) : joy_y);
+        return pipe_l_.process(out_l.first, out_l.second);
     }
 
     template <uint8_t bits = 0, typename T>
@@ -368,6 +371,11 @@ private:
     bool joy_settings_r_en_{false};
     bool trig_settings_l_en_{false};
     bool trig_settings_r_en_{false};
+
+    // Stick transform pipelines (last, so mutexes/buffers claim memory first;
+    // construction is timer-safe, primed lazily on first process()).
+    mutable StickPipeline pipe_r_{StickPipeline::right_preset()};
+    mutable StickPipeline pipe_l_{StickPipeline::left_preset()};
 
     void set_profile_settings(const UserProfile& profile)
     {

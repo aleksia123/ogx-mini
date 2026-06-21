@@ -29,7 +29,7 @@ function(get_pico_sdk EXTERNAL_DIR VERSION_TAG)
 
     else()
         message("Using PICO_SDK_PATH from environment: $ENV{PICO_SDK_PATH}")
-        set(PICO_SDK_PATH ENV{PICO_SDK_PATH} PARENT_SCOPE)
+        set(PICO_SDK_PATH $ENV{PICO_SDK_PATH} PARENT_SCOPE)
 
     endif()
 
